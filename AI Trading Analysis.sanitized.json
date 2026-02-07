@@ -1,0 +1,585 @@
+{
+  "name": "AI Trading Analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "trading-analysis",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2c22a3d8-141e-4e90-85f7-203b2bdbc4f8",
+      "name": "Webhook",
+      "webhookId": "REDACTED",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "url": "https://api.coingecko.com/api/v3/simple/price",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ids",
+              "value": "={{ $json.body.symbol }}"
+            },
+            {
+              "name": "vs_currencies",
+              "value": "usd"
+            },
+            {
+              "name": "include_24hr_change",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "0dee916e-4b76-407d-98ff-0e2dd5e94cff",
+      "name": "HTTP Request",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5e4f5450-ff3a-4ae5-9487-9da17d04c61b",
+              "leftValue": "={{ $json.change_24h}}\n",
+              "rightValue": 0.1,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "a4a2b040-14fe-4331-a886-860d942c2a4e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fromEmail": "REDACTED_EMAIL",
+        "toEmail": "REDACTED_EMAIL",
+        "subject": "=🚀 Bitcoin Alert: +{{ $('Code1').first().json.change_24h_formatted }}% in 24h",
+        "html": "=<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n</head>\n<body style=\"margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f3f4f6;\">\n    \n    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color: #f3f4f6; padding: 40px 20px;\">\n        <tr>\n            <td align=\"center\">\n                \n                <!-- Main Container -->\n                <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color: #ffffff; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden;\">\n                    \n                    <!-- Header -->\n                    <tr>\n                        <td style=\"background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 50px 30px; text-align: center;\">\n                            <div style=\"font-size: 64px; margin-bottom: 15px;\">📈</div>\n                            <h1 style=\"margin: 0; color: #ffffff; font-size: 32px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;\">\n                                Bitcoin Price Alert\n                            </h1>\n                            <p style=\"margin: 15px 0 0 0; color: #ffffff; font-size: 16px; opacity: 0.95; font-weight: 500;\">\n                                Detected at {{ new Date($json.timestamp).toLocaleString('en-US', {hour: 'numeric', minute: '2-digit', hour12: true, month: 'short', day: 'numeric'}) }}\n                            </p>\n                        </td>\n                    </tr>\n                    \n                    <!-- Price Data Section -->\n                    <tr>\n                        <td style=\"padding: 0;\">\n                            \n                            <!-- Section Header -->\n                            <div style=\"background-color: #1f2937; padding: 20px 30px; border-bottom: 3px solid #3b82f6;\">\n                                <h2 style=\"margin: 0; color: #ffffff; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;\">\n                                    💰 Price Information\n                                </h2>\n                            </div>\n                            \n                            <!-- Data Content -->\n                            <div style=\"padding: 40px 30px;\">\n                                \n                                <!-- Current Price Display -->\n                                <div style=\"text-align: center; margin-bottom: 40px; padding: 30px; background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-radius: 12px;\">\n                                    <p style=\"margin: 0 0 10px 0; color: #1e3a8a; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;\">\n                                        Current Price\n                                    </p>\n                                    <h3 style=\"margin: 0; color: #1e3a8a; font-size: 52px; font-weight: 900; letter-spacing: -2px;\">\n                                        ${{ Number($json.currentPrice).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}\n                                    </h3>\n                                </div>\n                                \n                                <!-- Stats Grid -->\n                                <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin-bottom: 30px;\">\n                                    <tr>\n                                        <!-- Previous Price -->\n                                        <td width=\"48%\" style=\"background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); padding: 25px; border-radius: 12px; text-align: center; vertical-align: top;\">\n                                            <p style=\"margin: 0 0 10px 0; color: #78350f; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;\">\n                                                Previous Price\n                                            </p>\n                                            <p style=\"margin: 0; color: #78350f; font-size: 28px; font-weight: 900;\">\n                                                ${{ Number($json.previousPrice).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}\n                                            </p>\n                                        </td>\n                                        \n                                        <td width=\"4%\"></td>\n                                        \n                                        <!-- Price Change -->\n                                        <td width=\"48%\" style=\"background: linear-gradient(135deg, {{ Number($json.percentChange) >= 0 ? '#d1fae5 0%, #a7f3d0 100%' : '#fee2e2 0%, #fecaca 100%' }}); padding: 25px; border-radius: 12px; text-align: center; vertical-align: top;\">\n                                            <p style=\"margin: 0 0 10px 0; color: {{ Number($json.percentChange) >= 0 ? '#065f46' : '#991b1b' }}; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;\">\n                                                24h Change\n                                            </p>\n                                            <p style=\"margin: 0; color: {{ Number($json.percentChange) >= 0 ? '#065f46' : '#991b1b' }}; font-size: 28px; font-weight: 900;\">\n                                                {{ Number($json.percentChange) >= 0 ? '▲' : '▼' }} {{ Math.abs(Number($json.percentChange)).toFixed(2) }}%\n                                            </p>\n                                        </td>\n                                    </tr>\n                                </table>\n                                \n                                <!-- Timestamp -->\n                                <div style=\"text-align: center; padding: 15px; background-color: #f9fafb; border-radius: 8px;\">\n                                    <p style=\"margin: 0; color: #6b7280; font-size: 13px;\">\n                                        <span style=\"font-weight: 600;\">Timestamp:</span> \n                                        {{ new Date($json.timestamp).toLocaleString('en-US', {dateStyle: 'medium', timeStyle: 'medium'}) }}\n                                    </p>\n                                </div>\n                                \n                            </div>\n                            \n                        </td>\n                    </tr>\n                    \n                    <!-- AI Analysis Section -->\n                    <tr>\n                        <td style=\"padding: 0;\">\n                            \n                            <!-- Section Header -->\n                            <div style=\"background-color: #1f2937; padding: 20px 30px; border-top: 1px solid #e5e7eb; border-bottom: 3px solid #8b5cf6;\">\n                                <h2 style=\"margin: 0; color: #ffffff; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;\">\n                                    🤖 AI Market Analysis\n                                </h2>\n                            </div>\n                            \n                            <!-- Analysis Content -->\n                            <div style=\"padding: 40px 30px; background-color: #fafafa;\">\n                                <div style=\"background-color: #ffffff; border-left: 4px solid #8b5cf6; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);\">\n                                    <div style=\"color: #374151; font-size: 15px; line-height: 1.8; white-space: pre-wrap;\">{{ $json['    analysis'] }}</div>\n                                </div>\n                            </div>\n                            \n                        </td>\n                    </tr>\n                    \n                    <!-- Footer -->\n                    <tr>\n                        <td style=\"background: linear-gradient(135deg, #1f2937 0%, #111827 100%); padding: 30px; text-align: center;\">\n                            <p style=\"margin: 0 0 10px 0; color: #9ca3af; font-size: 13px; font-weight: 500;\">\n                                This is an automated alert from your n8n workflow\n                            </p>\n                            <p style=\"margin: 0; color: #6b7280; font-size: 12px;\">\n                                Powered by n8n • Automated Bitcoin Price Monitoring\n                            </p>\n                        </td>\n                    </tr>\n                    \n                </table>\n                \n            </td>\n        </tr>\n    </table>\n    \n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3040,
+        -16
+      ],
+      "id": "304436a8-41a6-4286-94bc-8d420d60b0fa",
+      "name": "Send an Email",
+      "webhookId": "REDACTED",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get data from previous nodes\nconst webhookData = $('Webhook').first().json.body;\nconst marketData = $input.first().json;\n\n// Extract symbol from webhook\nconst symbol = webhookData.symbol;\n\n// Extract nested data\nconst coinData = marketData[symbol];\n\n// Make absolutely sure these are numbers\nconst price = Number(coinData?.usd) || 0;\nconst change24h = Number(coinData?.usd_24h_change) || 0;\n\n// Calculate trend\nlet trend = 'neutral';\nif (change24h > 2) trend = 'bullish';\nif (change24h < -2) trend = 'bearish';\n\n// Return processed data\nreturn [{\n  json: {\n    symbol: symbol,\n    price: price,  // NUMBER\n    change_24h: change24h,  // NUMBER - for IF node\n    change_24h_formatted: change24h.toFixed(2),  // STRING - for display\n    trend: trend,\n    timestamp: new Date().toISOString(),\n    analysis_request: webhookData.action\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        368,
+        0
+      ],
+      "id": "a7f4f8ac-378c-4080-a7a6-5660d1548e02",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Analyze this cryptocurrency trading data and provide actionable insights:\n\nSymbol: {{ $json.symbol }}\nCurrent Price: ${{ $json.price }}\n24h Change: {{ $json.change_24h }}%\nTrend: {{ $json.trend }}\n\nPlease provide:\n1. Market sentiment analysis\n2. Key support and resistance levels\n3. Trading recommendation (BUY/HOLD/SELL)\n4. Risk assessment\n5. Short-term price prediction (next 24h)\n\nKeep the analysis concise and actionable."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        528,
+        0
+      ],
+      "id": "5ef7c271-80fa-483c-9f4f-ee6dc65f893c",
+      "name": "OpenAI",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "text": "=🚨 #Bitcoin {{ Number($json.percentChange) >= 0 ? 'SURGE' : 'DROP' }}: {{ Number($json.percentChange) >= 0 ? '▲' : '▼' }} {{ Math.abs(Number($json.percentChange)).toFixed(2) }}%\n\n💰 ${{ Number($json.currentPrice).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}\n\n🤖 AI Analysis:\n{{ $json['    analysis'] ? $json['    analysis'].substring(0, 150) + '...' : 'Market movement detected' }}\n\n#BTC #Crypto #Trading",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        3056,
+        192
+      ],
+      "id": "2191824f-56d2-4f9e-8396-731c454794c0",
+      "name": "Create Tweet",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "url": "=https://newsapi.org/v2/everything?q=bitcoin&from={{ $now.minus({hours: 6}).toISO() }}&sortBy=publishedAt&language=en&apiKey={{ $env.NEWS_API_KEY }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1424,
+        16
+      ],
+      "id": "c3cca5af-38e8-44fd-9ae6-be55d161330b",
+      "name": "Get Recent News"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f2600185-1df4-4fd3-969c-6db3c61a2d6e",
+              "name": "alert_type",
+              "value": "\"Price Movement Analysis\"",
+              "type": "string"
+            },
+            {
+              "id": "6edd2952-89c1-49ae-b1f5-5129aa2e6b45",
+              "name": "=change_24h_formatted",
+              "value": "={{ $('Format All Data').item.json.percentChange }}%",
+              "type": "string"
+            },
+            {
+              "id": "fccd4586-704b-4ef7-abf9-194667eb6c8d",
+              "name": "=    analysis",
+              "value": "={{ $json.output[0].content[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "4e770cdd-e082-4b12-92f5-a2e10546eae6",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "fa85d291-f084-4d38-8ec6-4faaea8ecb8a",
+              "name": "=previousPrice",
+              "value": "={{ $('Format All Data').item.json.previousPrice }}",
+              "type": "number"
+            },
+            {
+              "id": "8e8e42c4-9c83-46af-a001-06cf5c871f45",
+              "name": "currentPrice",
+              "value": "={{ $('Format All Data').item.json.currentPrice }}",
+              "type": "number"
+            },
+            {
+              "id": "af055079-63f6-481b-b725-85e2de217a7d",
+              "name": "headlines",
+              "value": "={{ $('Format All Data').item.json.headlines }}",
+              "type": "string"
+            },
+            {
+              "id": "9e184607-0c39-48ab-b907-a909df98ca22",
+              "name": "=percentChange",
+              "value": "={{ $('Format All Data').item.json.percentChange }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2768,
+        -16
+      ],
+      "id": "35936df4-24f3-4cdd-8d2c-22a51ab26982",
+      "name": "Final set"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "searchText": "(bitcoin OR btc OR $btc) -is:retweet lang:en",
+        "limit": 20,
+        "additionalFields": {
+          "tweetFieldsObject": [
+            "public_metrics",
+            "author_id",
+            "created_at"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        1424,
+        -256
+      ],
+      "id": "c3255730-97d7-4a06-aa4b-4f664175372d",
+      "name": "Search Tweets",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=You are an elite crypto market analyst combining technical, fundamental, and behavioral analysis.\n\n=== PRICE DATA ===\nCurrent Price: ${{ Number($json.currentPrice).toLocaleString() }}\nPrevious Price: ${{ Number($json.previousPrice).toLocaleString() }}\n24h Change: {{ $json.percentChange }}% ({{ $json.priceDirection }})\nDollar Change: ${{ Number($json.changeAmount).toLocaleString() }}\n\n=== NEWS HEADLINES (Last 24h) ===\n{{ $json.headlines }}\n\n=== RETAIL SENTIMENT (Twitter - Last Hour) ===\n{{ $json.tweets }}\n\n=== YOUR TASK ===\nProvide a comprehensive market analysis in EXACTLY this structure:\n\n**1. MARKET STATE (2 sentences)**\nWhat's the current market condition? Synthesize price action + news narrative.\n\n**2. SENTIMENT ANALYSIS (2 sentences)**\nWhat's retail psychology? Are they ahead, behind, or in sync with the move?\n\n**3. NEWS IMPACT (2 sentences)**\nHow is media framing this? Is news driving price or following it?\n\n**4. TRADING INSIGHT (2 sentences)**\nWhat does the combination of all three signals suggest? Any contrarian opportunities?\n\n**5. RISK FACTORS (1-2 sentences)**\nWhat could invalidate this analysis? Key levels or events to watch.\n\n**6. ACTION RECOMMENDATION (1 sentence)**\nClear directional bias: BULLISH / BEARISH / NEUTRAL with confidence level (e.g., \"BULLISH with 75% confidence\").\n\nKeep it professional but conversational. Use specific data points from the data provided. Be contrarian when the data warrants it. Focus on actionable insights."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        2432,
+        -32
+      ],
+      "id": "af9d0962-5355-4316-b624-2f5be259acd2",
+      "name": "MasterAnalysis",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "jsCode": "// This code handles multiple separate inputs\nconst allItems = $input.all();\n\n// Separate by node name\nlet newsData = null;\nlet twitterData = [];\nlet priceData = {};\n\n// Try to identify data by structure\nfor (const item of allItems) {\n  const data = item.json;\n  \n  // Price data (has currentPrice)\n  if (data.currentPrice) {\n    priceData = data;\n  }\n  \n  // News API response (has articles array)\n  if (data.articles) {\n    newsData = data;\n  }\n  \n  // Individual tweet (has text and id, but not articles)\n  if (data.text && data.id && !data.articles) {\n    twitterData.push(data);\n  }\n}\n\n// Extract articles\nconst articles = newsData?.articles || [];\n\n// Format headlines\nconst headlines = articles.slice(0, 8).map((article, i) => {\n  const source = article.source?.name || 'Unknown';\n  const title = article.title || 'No title';\n  return `${i + 1}. ${title} (${source})`;\n}).join('\\n');\n\n// Format tweets\nconst tweetTexts = twitterData\n  .slice(0, 15)\n  .map((tweet, i) => {\n    const text = (tweet.text || '')\n      .replace(/\\n/g, ' ')\n      .replace(/https?:\\/\\/\\S+/g, '')\n      .replace(/\\$[A-Z]+/g, '')\n      .trim()\n      .substring(0, 180);\n    return `${i + 1}. \"${text}\"`;\n  })\n  .filter(t => t.length > 10)\n  .join('\\n');\n\n// Price metrics\nconst currentPrice = parseFloat(priceData.currentPrice) || 0;\nconst previousPrice = parseFloat(priceData.previousPrice) || 0;\nconst percentChange = parseFloat(priceData.percentChange) || 0;\nconst changeAmount = currentPrice - previousPrice;\nconst priceDirection = percentChange >= 0 ? 'UP' : 'DOWN';\n\nreturn [{\n  json: {\n    currentPrice: currentPrice,\n    previousPrice: previousPrice,\n    percentChange: percentChange,\n    changeAmount: changeAmount,\n    priceDirection: priceDirection,\n    headlines: headlines || 'No news available',\n    newsCount: articles.length,\n    tweets: tweetTexts || 'No tweets available',\n    tweetCount: twitterData.length,\n    timestamp: new Date().toISOString()\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2272,
+        -16
+      ],
+      "id": "b2d9fe42-3f20-4366-a584-2dd648b48b27",
+      "name": "Format All Data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4c959ec2-aae8-4fe7-9490-3f1457b94294",
+              "name": "change_24h",
+              "value": "={{ parseFloat($('Code1').first().json.change_24h) }}",
+              "type": "string"
+            },
+            {
+              "id": "8c12a259-360c-49d7-93dd-c4979b991ba3",
+              "name": "=currentPrice",
+              "value": "={{ $('Code1').item.json.price }}",
+              "type": "string"
+            },
+            {
+              "id": "6640b5c5-47c8-4954-a6ae-4bce07c99deb",
+              "name": "=change_24h",
+              "value": "={{ $('Code1').item.json.change_24h }}",
+              "type": "string"
+            },
+            {
+              "id": "fbc094c4-e032-4e67-b483-5269baba9dac",
+              "name": "=change_24h_formatted",
+              "value": "=  {{ $('Code1').item.json.change_24h_formatted }}",
+              "type": "string"
+            },
+            {
+              "id": "22c06b7f-265e-4b80-a5ea-a3885da17221",
+              "name": "=previousPrice",
+              "value": "=  {{ $('Code1').item.json.price / (1 + ($('Code1').item.json.change_24h / 100)) }}",
+              "type": "string"
+            },
+            {
+              "id": "7b4d830d-4e9c-437c-9878-b3e190a459fc",
+              "name": "=percentChange",
+              "value": "={{ $('Code1').item.json.change_24h_formatted }}",
+              "type": "string"
+            },
+            {
+              "id": "1a3528a1-fffe-461c-8ead-c8cad7ca0661",
+              "name": "=analysis",
+              "value": "={{ $json.output[0].content[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        848,
+        0
+      ],
+      "id": "be40ee88-b1ca-44d7-9076-9eb181840269",
+      "name": "PriceData"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1744,
+        -128
+      ],
+      "id": "e5f36c35-7b15-4258-9ca1-bc08919ea041",
+      "name": "MergeTweetsAndNews"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1920,
+        144
+      ],
+      "id": "e2cbf0b6-9ed4-4b3c-885f-135e35d32a0f",
+      "name": "MergeAllAndPrice"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get Recent News",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search Tweets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "PriceData",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Recent News": {
+      "main": [
+        [
+          {
+            "node": "MergeTweetsAndNews",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Final set": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Tweet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email": {
+      "main": [
+        []
+      ]
+    },
+    "Search Tweets": {
+      "main": [
+        [
+          {
+            "node": "MergeTweetsAndNews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MasterAnalysis": {
+      "main": [
+        [
+          {
+            "node": "Final set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format All Data": {
+      "main": [
+        [
+          {
+            "node": "MasterAnalysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PriceData": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "MergeAllAndPrice",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "MergeTweetsAndNews": {
+      "main": [
+        [
+          {
+            "node": "MergeAllAndPrice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MergeAllAndPrice": {
+      "main": [
+        [
+          {
+            "node": "Format All Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "65b94503-2e5f-4740-909e-ac7368ec7950",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "REDACTED"
+  },
+  "id": "iz6vY3C2-1lRhpTKIywKp",
+  "tags": []
+}
